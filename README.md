@@ -8,8 +8,9 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
 | Fichier | Rôle |
 |---|---|
 | `solutions-entrepot/` | La landing page (dossier à publier tel quel) |
-| `emailing.html`, `images/` | L'email prêt à intégrer et ses images |
-| `apps-script/leads-entrepot.gs` | Réception des leads dans Google Sheets |
+| `emailing.html`, `images/` | L'email prêt à envoyer et les images hébergées sur `www.ubepro.fr/mailing/agv/` |
+| `apps-script/leads-entrepot.gs` | Facultatif, non utilisé : feuille dédiée avec comptage des visites |
+| [`ENVOI-ET-SUIVI.md`](ENVOI-ET-SUIVI.md) | Envoi avec Ediware, suivi des clics, demandes et ventes |
 | `apercu.jpg` | Aperçu de l'email, ordinateur + mobile |
 
 ## La landing page
@@ -18,39 +19,44 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
 - Mobile vérifié par SMS avec votre module commun (`verification-sms.js`).
 - L'email présélectionne la solution cliquée : `?solution=agv|manutention|stockage|securite`
   et `?demande=devis|rappel`.
-- Les paramètres `utm_*` et `ltm_*` partent avec le lead. Google Analytics et les données
-  techniques (URL, navigateur) uniquement si le visiteur accepte les cookies.
+- Suivi par l'adresse, comme sur vos autres LP : `ltm_source`/`utm_source` → source,
+  `ltm_category`/`utm_category` → catégorie, `ltm_user` → utilisateur ; `utm_*`, `ltm_*`,
+  `gclid` et `msclkid` partent aussi avec le lead. Ouverte depuis l'outil `hellodevis.fr`,
+  la page reprend les valeurs que celui-ci transmet.
+- `?ltm_typ=chemin` : 3 s après l'envoi, redirection vers `www.ubepro.fr/chemin`
+  (page de remerciement, conversions publicitaires).
+- Google Analytics et les données techniques (URL, navigateur) uniquement si le visiteur
+  accepte les cookies.
 - **Mode test** (rien n'est envoyé, code SMS `123456`) : en local, sur un aperçu `*.e2b.app`
   ou en ajoutant `?test=1` à l'adresse.
 
-## Mise en ligne, avant tout envoi
+## En ligne
 
-1. **Google Sheets.** Ouvrir la feuille « Leads - LP Entrepôt 4 solutions (UbePro) »,
-   menu *Extensions > Apps Script*, coller `apps-script/leads-entrepot.gs`, puis
-   *Déployer > Nouveau déploiement > Application Web* (exécuter en tant que : **moi** ;
-   accès : **tout le monde**). Coller l'URL `/exec` dans `googleScriptUrl`
-   (`solutions-entrepot/lead-handler.js`).
-2. **HelloLead (CRM).** Coller dans `formId` un identifiant propre à cette LP.
-   Au moins une des deux destinations est obligatoire ; sans elle, le formulaire affiche
-   une erreur au lieu de perdre le lead.
-3. **Publier** le dossier à l'adresse `https://www.ubepro.fr/solutions-entrepot/`.
-   Pour une autre adresse, rechercher-remplacer l'URL dans `emailing.html`.
-4. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans la feuille,
-   fiche dans HelloLead.
+- Images de l'email : `https://www.ubepro.fr/mailing/agv/images/` (la version en ligne de
+  l'email est désormais créée par le routeur)
+- Landing page : <https://www.ubepro.fr/solutions-entrepot/>
 
-## Envoi de l'email (Mailjet)
+## Destinations des demandes
 
-Le préheader est intégré au HTML. Objets à tester (A/B) :
-- **A.** Votre entrepôt : plus rapide, plus sûr, plus rentable
-- **B.** Et si vos palettes se déplaçaient toutes seules ?
-- **C.** 2027 : gagnez de la place sans pousser les murs
+Réglées dans `solutions-entrepot/lead-handler.js` :
 
-1. Importer les fichiers de `images/` dans Mailjet (ou sur votre hébergement).
-2. Dans `emailing.html`, remplacer chaque chemin `images/...` par l'URL obtenue.
-   **Sans cette étape, les images ne s'affichent pas chez le destinataire.**
-3. Créer la campagne en mode HTML et coller le code. `[[PERMALINK]]` (version en ligne)
-   et `[[UNSUB_LINK_FR]]` (désinscription) sont déjà en place.
-4. Envoyer un test vers Gmail, Outlook et un mobile, puis cliquer chaque bouton.
+- **Google Sheets** : script partagé « Ubepro Leads », le même que les LP AGV/AMR (onglet
+  « Leads »).
+- **CRM HelloLead** : `formId` `e12457896322254t`.
+
+La demande est confirmée au visiteur si l'une des deux la reçoit.
+
+## Avant tout envoi
+
+1. **Remettre en ligne** tout le dossier `solutions-entrepot/` : la version actuelle de
+   `www.ubepro.fr/solutions-entrepot/` n'envoie les demandes nulle part.
+2. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans la feuille
+   partagée **et fiche dans HelloLead**. Le navigateur ne peut pas confirmer que HelloLead a
+   reconnu le `formId` : seul ce test le vérifie. Supprimer ensuite les demandes de test.
+
+## Envoi de l'email
+
+Voir [`ENVOI-ET-SUIVI.md`](ENVOI-ET-SUIVI.md). Le préheader est intégré au HTML.
 
 Les liens commerciaux mènent à la LP avec `ltm_source=EMAIL`, `utm_campaign=entrepot-4-solutions`
 et un `utm_content` par zone : `logo`, `banniere`, `cta-principal`, `carte-agv`,

@@ -18,6 +18,7 @@
     form.querySelector('[data-progress]').style.width = n === 1 ? '50%' : '100%';
     form.querySelector('[data-step-count]').textContent =
       n === 1 ? 'Étape 1 sur 2 : votre projet' : 'Étape 2 sur 2 : vos coordonnées';
+    if (n === 2) window.lpLead.track('formulaire');
     if (focus) {
       var first = form.querySelector('[data-step="' + n + '"] input:not([type="hidden"])');
       if (first) first.focus({ preventScroll: true });
@@ -121,10 +122,18 @@
       done.querySelector('[data-done-text]').textContent = demande() === 'rappel'
         ? 'Votre demande est enregistrée. Un conseiller vous rappelle sous 48 h.'
         : 'Votre demande de devis est enregistrée. Un conseiller vous recontacte sous 48 h.';
-      done.querySelector('[data-done-test]').hidden = !result.test;
+      var testNote = done.querySelector('[data-done-test]');
+      testNote.hidden = !result.test;
       done.hidden = false;
       done.focus({ preventScroll: true });
       card.scrollIntoView({ behavior: 'smooth' });
+      if (result.redirect && result.test) {
+        testNote.textContent += ' En ligne, vous seriez ensuite dirigé vers la page ' +
+          new URL(result.redirect).pathname + '.';
+      } else if (result.redirect) {
+        window.setTimeout(function () { window.location.assign(result.redirect); },
+          window.lpLead.config.delaiRedirection);
+      }
     }).catch(function (error) {
       sending = false;
       submitButton.disabled = false;
