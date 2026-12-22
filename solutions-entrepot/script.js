@@ -18,6 +18,7 @@
     form.querySelector('[data-progress]').style.width = n === 1 ? '50%' : '100%';
     form.querySelector('[data-step-count]').textContent =
       n === 1 ? 'Étape 1 sur 2 : votre projet' : 'Étape 2 sur 2 : vos coordonnées';
+    if (n === 2) window.lpLead.track('formulaire');
     if (focus) {
       var first = form.querySelector('[data-step="' + n + '"] input:not([type="hidden"])');
       if (first) first.focus({ preventScroll: true });

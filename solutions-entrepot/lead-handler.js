@@ -20,6 +20,9 @@ var UBE_CONFIG = {
   leadApiUrl: 'https://mc.hellolead.pro/mon_compte/api/webflow/get_information.php',
   // Exiger la vérification du mobile par SMS (comme vos autres LP).
   smsVerification: true,
+  // Compter les visites et les formulaires commencés (onglet « Événements »
+  // de la feuille) : sans cookie, sans identifiant, aucune donnée personnelle.
+  mesureAnonyme: true,
   testHosts: [/^localhost$/, /^127\./, /\.e2b\.app$/]
 };
 
@@ -150,8 +153,39 @@ var UBE_CONFIG = {
     });
   }
 
+  /* ---------- Mesure anonyme : une fois par page et par type ---------- */
+  var counted = {};
+  function track(type) {
+    if (counted[type] || !UBE_CONFIG.mesureAnonyme || navigator.webdriver) return;
+    counted[type] = true;
+    var event = {
+      evenement: type,
+      utm_campaign: param('utm_campaign'),
+      utm_medium: param('utm_medium'),
+      utm_content: param('utm_content'),
+      source: param('ltm_source') || param('utm_source'),
+      solution: param('solution')
+    };
+    if (isTest) { console.info('[lp] Mode test, événement NON compté :', event); return; }
+    if (!UBE_CONFIG.googleScriptUrl) return;
+    fetch(UBE_CONFIG.googleScriptUrl, {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+      body: new URLSearchParams(event)
+    }).catch(function () {});
+  }
+  // Les filtres antispam ouvrent les liens tout seuls : une « visite » n'est
+  // comptée qu'après un geste du visiteur ou 10 secondes d'affichage.
+  var gestures = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'];
+  function visit() {
+    gestures.forEach(function (name) { window.removeEventListener(name, visit); });
+    track('visite');
+  }
+  gestures.forEach(function (name) { window.addEventListener(name, visit, { passive: true }); });
+  window.setTimeout(function () { if (document.visibilityState === 'visible') visit(); }, 10000);
+
   window.lpLead = {
     isTest: isTest,
+    track: track,
     config: UBE_CONFIG,
     normalizePhone: normalizePhone,
     submit: submit,

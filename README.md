@@ -9,7 +9,8 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
 |---|---|
 | `solutions-entrepot/` | La landing page (dossier à publier tel quel) |
 | `emailing.html`, `images/` | L'email prêt à envoyer et les images hébergées sur `www.ubepro.fr/mailing/agv/` |
-| `apps-script/leads-entrepot.gs` | Réception des leads dans Google Sheets |
+| `apps-script/leads-entrepot.gs` | Réception des leads et des visites dans Google Sheets |
+| [`ENVOI-ET-SUIVI.md`](ENVOI-ET-SUIVI.md) | Envoi avec Ediware, suivi des clics, demandes et ventes |
 | `apercu.jpg` | Aperçu de l'email, ordinateur + mobile |
 
 ## La landing page
@@ -20,12 +21,14 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
   et `?demande=devis|rappel`.
 - Les paramètres `utm_*` et `ltm_*` partent avec le lead. Google Analytics et les données
   techniques (URL, navigateur) uniquement si le visiteur accepte les cookies.
+- Visites et formulaires commencés comptés sans cookie ni identifiant.
 - **Mode test** (rien n'est envoyé, code SMS `123456`) : en local, sur un aperçu `*.e2b.app`
   ou en ajoutant `?test=1` à l'adresse.
 
 ## En ligne
 
-- Email (version en ligne et images) : <https://www.ubepro.fr/mailing/agv/>
+- Images de l'email : `https://www.ubepro.fr/mailing/agv/images/` (la version en ligne de
+  l'email est désormais créée par le routeur)
 - Landing page : <https://www.ubepro.fr/solutions-entrepot/>
 
 ## Avant tout envoi
@@ -34,26 +37,18 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
    menu *Extensions > Apps Script*, coller `apps-script/leads-entrepot.gs`, puis
    *Déployer > Nouveau déploiement > Application Web* (exécuter en tant que : **moi** ;
    accès : **tout le monde**). Coller l'URL `/exec` dans `googleScriptUrl`
-   (`solutions-entrepot/lead-handler.js`) et remettre ce fichier en ligne.
-   Ouvrir l'URL `/exec` dans un navigateur doit afficher « Réception des leads active ».
+   (`solutions-entrepot/lead-handler.js`). Ouvrir l'URL `/exec` dans un navigateur doit
+   afficher « Réception des leads active ». Remettre en ligne `lead-handler.js` **et**
+   `script.js`.
 2. **HelloLead (CRM).** Coller dans `formId` un identifiant propre à cette LP.
    Au moins une des deux destinations est obligatoire ; sans elle, le formulaire affiche
    une erreur au lieu de perdre le lead.
-3. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans la feuille,
-   fiche dans HelloLead.
+3. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans les onglets
+   « Leads » et « Événements », fiche dans HelloLead. Supprimer ensuite les lignes de test.
 
-## Envoi de l'email (Mailjet)
+## Envoi de l'email
 
-Le préheader est intégré au HTML. Objets à tester (A/B) :
-- **A.** Votre entrepôt : plus rapide, plus sûr, plus rentable
-- **B.** Et si vos palettes se déplaçaient toutes seules ?
-- **C.** 2027 : gagnez de la place sans pousser les murs
-
-1. Remplacer la page `www.ubepro.fr/mailing/agv/` par le `emailing.html` actuel :
-   c'est la « version en ligne » proposée en haut de l'email.
-2. Créer la campagne en mode HTML et coller le code. Les images pointent déjà vers
-   votre hébergement ; `[[UNSUB_LINK_FR]]` est remplacé par Mailjet à l'envoi.
-3. Envoyer un test vers Gmail, Outlook et un mobile, puis cliquer chaque bouton.
+Voir [`ENVOI-ET-SUIVI.md`](ENVOI-ET-SUIVI.md). Le préheader est intégré au HTML.
 
 Les liens commerciaux mènent à la LP avec `ltm_source=EMAIL`, `utm_campaign=entrepot-4-solutions`
 et un `utm_content` par zone : `logo`, `banniere`, `cta-principal`, `carte-agv`,
