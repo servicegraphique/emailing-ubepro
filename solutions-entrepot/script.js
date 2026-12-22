@@ -122,10 +122,18 @@
       done.querySelector('[data-done-text]').textContent = demande() === 'rappel'
         ? 'Votre demande est enregistrée. Un conseiller vous rappelle sous 48 h.'
         : 'Votre demande de devis est enregistrée. Un conseiller vous recontacte sous 48 h.';
-      done.querySelector('[data-done-test]').hidden = !result.test;
+      var testNote = done.querySelector('[data-done-test]');
+      testNote.hidden = !result.test;
       done.hidden = false;
       done.focus({ preventScroll: true });
       card.scrollIntoView({ behavior: 'smooth' });
+      if (result.redirect && result.test) {
+        testNote.textContent += ' En ligne, vous seriez ensuite dirigé vers la page ' +
+          new URL(result.redirect).pathname + '.';
+      } else if (result.redirect) {
+        window.setTimeout(function () { window.location.assign(result.redirect); },
+          window.lpLead.config.delaiRedirection);
+      }
     }).catch(function (error) {
       sending = false;
       submitButton.disabled = false;

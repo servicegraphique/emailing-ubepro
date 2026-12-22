@@ -19,8 +19,14 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
 - Mobile vérifié par SMS avec votre module commun (`verification-sms.js`).
 - L'email présélectionne la solution cliquée : `?solution=agv|manutention|stockage|securite`
   et `?demande=devis|rappel`.
-- Les paramètres `utm_*` et `ltm_*` partent avec le lead. Google Analytics et les données
-  techniques (URL, navigateur) uniquement si le visiteur accepte les cookies.
+- Suivi par l'adresse, comme sur vos autres LP : `ltm_source`/`utm_source` → source,
+  `ltm_category`/`utm_category` → catégorie, `ltm_user` → utilisateur ; `utm_*`, `ltm_*`,
+  `gclid` et `msclkid` partent aussi avec le lead. Ouverte depuis l'outil `hellodevis.fr`,
+  la page reprend les valeurs que celui-ci transmet.
+- `?ltm_typ=chemin` : 3 s après l'envoi, redirection vers `www.ubepro.fr/chemin`
+  (page de remerciement, conversions publicitaires).
+- Google Analytics et les données techniques (URL, navigateur) uniquement si le visiteur
+  accepte les cookies.
 - Visites et formulaires commencés comptés sans cookie ni identifiant.
 - **Mode test** (rien n'est envoyé, code SMS `123456`) : en local, sur un aperçu `*.e2b.app`
   ou en ajoutant `?test=1` à l'adresse.
@@ -39,7 +45,7 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
    accès : **tout le monde**). Coller l'URL `/exec` dans `googleScriptUrl`
    (`solutions-entrepot/lead-handler.js`). Ouvrir l'URL `/exec` dans un navigateur doit
    afficher « Réception des leads active ». Remettre en ligne `lead-handler.js` **et**
-   `script.js`.
+   `script.js`. La feuille a déjà les colonnes attendues.
 2. **HelloLead (CRM).** Coller dans `formId` un identifiant propre à cette LP.
    Au moins une des deux destinations est obligatoire ; sans elle, le formulaire affiche
    une erreur au lieu de perdre le lead.

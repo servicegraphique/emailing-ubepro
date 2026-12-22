@@ -30,7 +30,11 @@ var COLONNES = {
   'Campagne': 'utm_campaign',
   'Support': 'utm_medium',
   'Lien cliqué': 'utm_content',
-  'ID lead': 'id_lead'
+  'ID lead': 'id_lead',
+  'Utilisateur': 'user',
+  'GCLID': 'gclid',
+  'MSCLKID': 'msclkid',
+  'Adresse de la page': 'page_url'
 };
 
 // Ouvrir l'URL /exec dans un navigateur permet de vérifier le déploiement.
