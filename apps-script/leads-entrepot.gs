@@ -30,6 +30,11 @@ var COLONNES = {
   'ID lead': 'id_lead'
 };
 
+// Ouvrir l'URL /exec dans un navigateur permet de vérifier le déploiement.
+function doGet() {
+  return reponse_('ok', 'Réception des leads active');
+}
+
 function doPost(e) {
   var verrou = LockService.getScriptLock();
   try {

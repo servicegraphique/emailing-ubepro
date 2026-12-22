@@ -8,7 +8,7 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
 | Fichier | Rôle |
 |---|---|
 | `solutions-entrepot/` | La landing page (dossier à publier tel quel) |
-| `emailing.html`, `images/` | L'email prêt à intégrer et ses images |
+| `emailing.html`, `images/` | L'email prêt à envoyer et les images hébergées sur `www.ubepro.fr/mailing/agv/` |
 | `apps-script/leads-entrepot.gs` | Réception des leads dans Google Sheets |
 | `apercu.jpg` | Aperçu de l'email, ordinateur + mobile |
 
@@ -23,19 +23,23 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
 - **Mode test** (rien n'est envoyé, code SMS `123456`) : en local, sur un aperçu `*.e2b.app`
   ou en ajoutant `?test=1` à l'adresse.
 
-## Mise en ligne, avant tout envoi
+## En ligne
+
+- Email (version en ligne et images) : <https://www.ubepro.fr/mailing/agv/>
+- Landing page : <https://www.ubepro.fr/solutions-entrepot/>
+
+## Avant tout envoi
 
 1. **Google Sheets.** Ouvrir la feuille « Leads - LP Entrepôt 4 solutions (UbePro) »,
    menu *Extensions > Apps Script*, coller `apps-script/leads-entrepot.gs`, puis
    *Déployer > Nouveau déploiement > Application Web* (exécuter en tant que : **moi** ;
    accès : **tout le monde**). Coller l'URL `/exec` dans `googleScriptUrl`
-   (`solutions-entrepot/lead-handler.js`).
+   (`solutions-entrepot/lead-handler.js`) et remettre ce fichier en ligne.
+   Ouvrir l'URL `/exec` dans un navigateur doit afficher « Réception des leads active ».
 2. **HelloLead (CRM).** Coller dans `formId` un identifiant propre à cette LP.
    Au moins une des deux destinations est obligatoire ; sans elle, le formulaire affiche
    une erreur au lieu de perdre le lead.
-3. **Publier** le dossier à l'adresse `https://www.ubepro.fr/solutions-entrepot/`.
-   Pour une autre adresse, rechercher-remplacer l'URL dans `emailing.html`.
-4. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans la feuille,
+3. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans la feuille,
    fiche dans HelloLead.
 
 ## Envoi de l'email (Mailjet)
@@ -45,12 +49,11 @@ Le préheader est intégré au HTML. Objets à tester (A/B) :
 - **B.** Et si vos palettes se déplaçaient toutes seules ?
 - **C.** 2027 : gagnez de la place sans pousser les murs
 
-1. Importer les fichiers de `images/` dans Mailjet (ou sur votre hébergement).
-2. Dans `emailing.html`, remplacer chaque chemin `images/...` par l'URL obtenue.
-   **Sans cette étape, les images ne s'affichent pas chez le destinataire.**
-3. Créer la campagne en mode HTML et coller le code. `[[PERMALINK]]` (version en ligne)
-   et `[[UNSUB_LINK_FR]]` (désinscription) sont déjà en place.
-4. Envoyer un test vers Gmail, Outlook et un mobile, puis cliquer chaque bouton.
+1. Remplacer la page `www.ubepro.fr/mailing/agv/` par le `emailing.html` actuel :
+   c'est la « version en ligne » proposée en haut de l'email.
+2. Créer la campagne en mode HTML et coller le code. Les images pointent déjà vers
+   votre hébergement ; `[[UNSUB_LINK_FR]]` est remplacé par Mailjet à l'envoi.
+3. Envoyer un test vers Gmail, Outlook et un mobile, puis cliquer chaque bouton.
 
 Les liens commerciaux mènent à la LP avec `ltm_source=EMAIL`, `utm_campaign=entrepot-4-solutions`
 et un `utm_content` par zone : `logo`, `banniere`, `cta-principal`, `carte-agv`,
