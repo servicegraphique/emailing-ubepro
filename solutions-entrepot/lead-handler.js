@@ -18,21 +18,20 @@
    ou ?test=1 dans l'adresse.
    ===================================================================== */
 var UBE_CONFIG = {
-  // AVANT MISE EN LIGNE : renseigner au moins une des deux destinations.
-  // 1. Google Sheets : URL /exec du script apps-script/leads-entrepot.gs
-  googleScriptUrl: '',
-  // 2. CRM HelloLead : identifiant de CE formulaire (ne pas reprendre celui d'une autre LP).
-  formId: '',
+  // Les demandes partent vers les deux destinations.
+  // 1. Google Sheets : script partagé « Ubepro Leads », le même que vos LP AGV/AMR.
+  googleScriptUrl: 'https://script.google.com/macros/s/AKfycbwrbyCb9-cAmIRPGNvnb-aM-CkhQAerrkfP3_HSw-ewmThxsn4vbZt5daaq2aOnL01a1w/exec',
+  // 2. CRM HelloLead : identifiant du formulaire de cette LP.
+  formId: 'e12457896322254t',
   leadApiUrl: 'https://mc.hellolead.pro/mon_compte/api/webflow/get_information.php',
   // Exiger la vérification du mobile par SMS (comme vos autres LP).
   smsVerification: true,
   // Attente avant d'aller sur la page de remerciement (?ltm_typ=chemin).
   delaiRedirection: 3000,
-  // Compter les visites et les formulaires commencés (onglet « Événements »
-  // de la feuille) : sans cookie, sans identifiant, aucune donnée personnelle.
-  // Mettre false si googleScriptUrl n'est pas le script apps-script/leads-entrepot.gs
-  // (un autre script écrirait une ligne à chaque visite).
-  mesureAnonyme: true,
+  // Compter les visites et les formulaires commencés, sans cookie ni donnée
+  // personnelle : uniquement avec le script dédié apps-script/leads-entrepot.gs.
+  // Laisser false avec le script partagé, qui n'est pas prévu pour cela.
+  mesureAnonyme: false,
   testHosts: [/^localhost$/, /^127\./, /\.e2b\.app$/]
 };
 
@@ -156,15 +155,20 @@ var UBE_CONFIG = {
     });
   }
   function sendSheet(data) {
-    var body = new URLSearchParams();
-    body.append('form_id', UBE_CONFIG.formId);
-    body.append('id_lead', submissionId);
-    body.append('solution', data.reponse_1);
-    body.append('enjeu', data.autre_info_fj);
-    Object.keys(data).forEach(function (key) { body.append(key, data[key]); });
-    return fetch(UBE_CONFIG.googleScriptUrl, { method: 'POST', mode: 'cors', credentials: 'omit', body: body })
+    // Mêmes champs que vos autres LP, même vides.
+    var row = Object.assign({
+      form_id: UBE_CONFIG.formId, id_lead: submissionId, civilite: '', ville: '', site: '',
+      solution: data.reponse_1, enjeu: data.autre_info_fj, website: ''
+    }, data);
+    var controller = window.AbortController ? new window.AbortController() : null;
+    var timer = controller && window.setTimeout(function () { controller.abort(); }, 15000);
+    return fetch(UBE_CONFIG.googleScriptUrl, {
+      method: 'POST', mode: 'cors', credentials: 'omit', body: new URLSearchParams(row),
+      signal: controller ? controller.signal : undefined
+    })
       .then(function (r) { return r.json(); })
-      .then(function (json) { if (!json || json.status !== 'ok') throw new Error('Réponse Sheets inattendue'); });
+      .then(function (json) { if (!json || json.status !== 'ok') throw new Error('Réponse Sheets inattendue'); })
+      .finally(function () { window.clearTimeout(timer); });
   }
 
   /* Page de remerciement demandée par l'adresse, toujours sur le même domaine. */

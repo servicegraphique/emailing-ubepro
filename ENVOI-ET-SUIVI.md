@@ -31,9 +31,8 @@ contacts ayant donné leur accord, Brevo convient aussi.
    `v=spf1 include:_mailcust.gandi.net include:VALEUR_EDIWARE ?all`, puis ajouter la clé
    DKIM. Ediware fournit les deux valeurs. Conserver `include:spf.mailjet.com` si un autre
    service envoie encore par Mailjet.
-3. **La landing page.** Déployer le script Google et renseigner son URL (voir
-   [README](README.md#avant-tout-envoi)). Sans cela, aucune demande ni visite n'est
-   enregistrée.
+3. **La landing page.** La remettre en ligne et faire une demande de test (voir
+   [README](README.md#avant-tout-envoi)).
 
 ## 3. Envoyer avec Ediware
 
@@ -57,28 +56,22 @@ contacts ayant donné leur accord, Brevo convient aussi.
 
 ## 4. Suivre clics, demandes et ventes
 
-[Ouvrir la feuille de suivi](https://docs.google.com/spreadsheets/d/1aGWJ6Yy923rr0RQoVW71wySUuvP1kc43X3ZmzDuPl0M/edit),
-onglet **Tableau de bord**.
+| Mesure | Où la trouver |
+|---|---|
+| Envoyés, délivrés, cliqueurs, désinscrits | Statistiques d'Ediware |
+| Demandes (devis, rappel) | Feuille partagée « Ubepro Leads » (identifiant `e12457896322254t`) et HelloLead |
+| Solution demandée, bouton de l'email cliqué | Colonnes `solution` et `utm_content` de la feuille |
+| Visites de la landing page | Google Analytics, pour les seuls visiteurs qui acceptent les cookies |
+| Ventes | Votre suivi commercial (HelloLead) |
 
-| Mesure | Comment elle arrive | Ce qui est compté |
-|---|---|---|
-| Envoyés, délivrés, cliqueurs, désinscrits, coût | **Vous**, dans les cases jaunes | Statistiques d'Ediware |
-| Visites de la LP | Automatique | Après un geste du visiteur ou 10 s d'affichage |
-| Formulaires commencés | Automatique | Étape 2 atteinte |
-| Demandes (devis, rappel) | Automatique, onglet **Leads** | Formulaires envoyés |
-| Ventes et chiffre d'affaires | **Vous**, dans **Leads** | « Statut de suivi » = Gagné, puis « Montant vente HT » |
+Google Analytics reçoit aussi l'événement `generate_lead` à chaque demande (avec accord).
 
-Le tableau calcule le taux de clic, la conversion visites → demandes, les demandes pour
-1 000 e-mails délivrés et le coût par demande, avec le détail par solution et par bouton
-de l'email. Google Analytics reçoit aussi l'événement `generate_lead`, pour les seuls
-visiteurs qui acceptent les cookies.
+La feuille « Leads - LP Entrepôt 4 solutions (UbePro) » et son tableau de bord ne sont
+plus alimentés : le script partagé écrit dans sa propre feuille et ne compte pas les visites.
 
-- **Les visites et les clics ne concordent pas exactement.** Les filtres antispam des
-  entreprises ouvrent les liens tout seuls ; certains visiteurs repartent avant d'être
-  comptés ; une page rechargée compte deux fois.
 - **Relance ou test de deux objets :** dans le HTML, remplacer partout
   `utm_campaign=entrepot-4-solutions` par un autre nom (ex. `entrepot-relance`), puis
-  saisir ce nom sur une nouvelle ligne du tableau de bord.
+  filtrer la feuille sur ce nom.
 
 ## 5. RGPD : à faire valider
 
@@ -86,9 +79,6 @@ visiteurs qui acceptent les cookies.
   (recommandation CNIL de 2026). Ediware les compte de façon anonyme par défaut.
 - **Clics.** Le suivi nominatif par le routeur est moins encadré : regarder les totaux
   plutôt que relancer « ceux qui ont cliqué » sans avis de votre DPO.
-- **Visites.** Comptage sans cookie ni identifiant. Le signaler dans la politique de
-  confidentialité. Pour le couper : `mesureAnonyme: false` dans `lead-handler.js`.
 - **Hébergement.** Votre politique de confidentialité indique des données hébergées chez
   OVH, sans transfert hors UE. La mettre à jour pour Google Sheets et Ediware, ou envoyer
-  les demandes uniquement vers HelloLead (sans le tableau de bord ni le comptage des
-  visites).
+  les demandes uniquement vers HelloLead (`googleScriptUrl: ''`).

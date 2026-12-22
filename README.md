@@ -9,7 +9,7 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
 |---|---|
 | `solutions-entrepot/` | La landing page (dossier à publier tel quel) |
 | `emailing.html`, `images/` | L'email prêt à envoyer et les images hébergées sur `www.ubepro.fr/mailing/agv/` |
-| `apps-script/leads-entrepot.gs` | Réception des leads et des visites dans Google Sheets |
+| `apps-script/leads-entrepot.gs` | Facultatif, non utilisé : feuille dédiée avec comptage des visites |
 | [`ENVOI-ET-SUIVI.md`](ENVOI-ET-SUIVI.md) | Envoi avec Ediware, suivi des clics, demandes et ventes |
 | `apercu.jpg` | Aperçu de l'email, ordinateur + mobile |
 
@@ -27,7 +27,6 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
   (page de remerciement, conversions publicitaires).
 - Google Analytics et les données techniques (URL, navigateur) uniquement si le visiteur
   accepte les cookies.
-- Visites et formulaires commencés comptés sans cookie ni identifiant.
 - **Mode test** (rien n'est envoyé, code SMS `123456`) : en local, sur un aperçu `*.e2b.app`
   ou en ajoutant `?test=1` à l'adresse.
 
@@ -37,20 +36,23 @@ avec géolocalisation**, **aménagement des espaces de stockage** et **sécurit�
   l'email est désormais créée par le routeur)
 - Landing page : <https://www.ubepro.fr/solutions-entrepot/>
 
+## Destinations des demandes
+
+Réglées dans `solutions-entrepot/lead-handler.js` :
+
+- **Google Sheets** : script partagé « Ubepro Leads », le même que les LP AGV/AMR (onglet
+  « Leads »).
+- **CRM HelloLead** : `formId` `e12457896322254t`.
+
+La demande est confirmée au visiteur si l'une des deux la reçoit.
+
 ## Avant tout envoi
 
-1. **Google Sheets.** Ouvrir la feuille « Leads - LP Entrepôt 4 solutions (UbePro) »,
-   menu *Extensions > Apps Script*, coller `apps-script/leads-entrepot.gs`, puis
-   *Déployer > Nouveau déploiement > Application Web* (exécuter en tant que : **moi** ;
-   accès : **tout le monde**). Coller l'URL `/exec` dans `googleScriptUrl`
-   (`solutions-entrepot/lead-handler.js`). Ouvrir l'URL `/exec` dans un navigateur doit
-   afficher « Réception des leads active ». Remettre en ligne `lead-handler.js` **et**
-   `script.js`. La feuille a déjà les colonnes attendues.
-2. **HelloLead (CRM).** Coller dans `formId` un identifiant propre à cette LP.
-   Au moins une des deux destinations est obligatoire ; sans elle, le formulaire affiche
-   une erreur au lieu de perdre le lead.
-3. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans les onglets
-   « Leads » et « Événements », fiche dans HelloLead. Supprimer ensuite les lignes de test.
+1. **Remettre en ligne** tout le dossier `solutions-entrepot/` : la version actuelle de
+   `www.ubepro.fr/solutions-entrepot/` n'envoie les demandes nulle part.
+2. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans la feuille
+   partagée **et fiche dans HelloLead**. Le navigateur ne peut pas confirmer que HelloLead a
+   reconnu le `formId` : seul ce test le vérifie. Supprimer ensuite les demandes de test.
 
 ## Envoi de l'email
 

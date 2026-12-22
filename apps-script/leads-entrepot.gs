@@ -2,10 +2,12 @@
  * Réception des leads de la LP « solutions-entrepot » dans Google Sheets,
  * et compteurs anonymes de visites (onglet « Événements »).
  *
- * Installation (voir README.md) : ouvrir la feuille de leads, menu
- * Extensions > Apps Script, coller ce fichier, puis Déployer > Nouveau
- * déploiement > Application Web (exécuter en tant que : moi ; accès :
- * tout le monde). Copier l'URL /exec dans solutions-entrepot/lead-handler.js.
+ * Facultatif : la page utilise aujourd'hui le script partagé « Ubepro Leads ».
+ * Pour une feuille dédiée avec comptage des visites : ouvrir la feuille de leads,
+ * menu Extensions > Apps Script, coller ce fichier, puis Déployer > Nouveau
+ * déploiement > Application Web (exécuter en tant que : moi ; accès : tout le
+ * monde). Dans solutions-entrepot/lead-handler.js, mettre l'URL /exec dans
+ * googleScriptUrl et mesureAnonyme à true.
  */
 var ONGLET = 'Leads';
 var ONGLET_EVENEMENTS = 'Événements';
