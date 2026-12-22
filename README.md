@@ -1,75 +1,66 @@
-# Emailing UbePro : 4 solutions pour l'entrepôt
+# UbePro : emailing et landing page « 4 solutions pour l'entrepôt »
 
-Emailing commercial B2B (génération de leads) présentant :
-**manutention automatisée AGV**, **manutention classique avec géolocalisation**,
-**aménagement des espaces de stockage** et **sécurité des entrepôts**.
+Campagne B2B de génération de leads : **manutention automatisée AGV**, **manutention classique
+avec géolocalisation**, **aménagement des espaces de stockage** et **sécurité des entrepôts**.
 
-![Aperçu ordinateur et mobile](apercu.jpg)
+![Aperçu de l'email](apercu.jpg)
 
 | Fichier | Rôle |
 |---|---|
-| `emailing.html` | L'email prêt à intégrer (compatible Outlook, Gmail, mobile) |
-| `images/` | Bannière, 4 visuels, logo et icônes (environ 340 Ko au total) |
-| `apercu.jpg` | Aperçu ordinateur + mobile, pour validation |
+| `solutions-entrepot/` | La landing page (dossier à publier tel quel) |
+| `emailing.html`, `images/` | L'email prêt à intégrer et ses images |
+| `apps-script/leads-entrepot.gs` | Réception des leads dans Google Sheets |
+| `apercu.jpg` | Aperçu de l'email, ordinateur + mobile |
 
-## Objet et préheader
+## La landing page
 
-Le préheader est déjà intégré au HTML :
-> AGV, chariots géolocalisés, stockage, sécurité : demandez votre devis gratuit, réponse sous 48 h.
+- Formulaire en 2 étapes : projet (solutions, devis ou rappel, échéance), puis coordonnées.
+- Mobile vérifié par SMS avec votre module commun (`verification-sms.js`).
+- L'email présélectionne la solution cliquée : `?solution=agv|manutention|stockage|securite`
+  et `?demande=devis|rappel`.
+- Les paramètres `utm_*` et `ltm_*` partent avec le lead. Google Analytics et les données
+  techniques (URL, navigateur) uniquement si le visiteur accepte les cookies.
+- **Mode test** (rien n'est envoyé, code SMS `123456`) : en local, sur un aperçu `*.e2b.app`
+  ou en ajoutant `?test=1` à l'adresse.
 
-Objets à tester (A/B) :
+## Mise en ligne, avant tout envoi
+
+1. **Google Sheets.** Ouvrir la feuille « Leads - LP Entrepôt 4 solutions (UbePro) »,
+   menu *Extensions > Apps Script*, coller `apps-script/leads-entrepot.gs`, puis
+   *Déployer > Nouveau déploiement > Application Web* (exécuter en tant que : **moi** ;
+   accès : **tout le monde**). Coller l'URL `/exec` dans `googleScriptUrl`
+   (`solutions-entrepot/lead-handler.js`).
+2. **HelloLead (CRM).** Coller dans `formId` un identifiant propre à cette LP.
+   Au moins une des deux destinations est obligatoire ; sans elle, le formulaire affiche
+   une erreur au lieu de perdre le lead.
+3. **Publier** le dossier à l'adresse `https://www.ubepro.fr/solutions-entrepot/`.
+   Pour une autre adresse, rechercher-remplacer l'URL dans `emailing.html`.
+4. **Tester en ligne** avec un vrai mobile : réception du SMS, ligne dans la feuille,
+   fiche dans HelloLead.
+
+## Envoi de l'email (Mailjet)
+
+Le préheader est intégré au HTML. Objets à tester (A/B) :
 - **A.** Votre entrepôt : plus rapide, plus sûr, plus rentable
 - **B.** Et si vos palettes se déplaçaient toutes seules ?
 - **C.** 2027 : gagnez de la place sans pousser les murs
 
-## Liens et suivi
-
-Chaque lien porte `ltm_source=EMAIL&utm_source=EMAIL&utm_medium=email&utm_campaign=entrepot-4-solutions`
-et un `utm_content` qui indique la zone cliquée.
-
-| Zone | Page d'atterrissage | `utm_content` |
-|---|---|---|
-| Logo, bannière, bouton principal | [solutions-industrielles-cles](https://www.ubepro.fr/solutions-industrielles-cles/) | `logo`, `banniere`, `cta-principal` |
-| Carte AGV | [solutions-agv-amr-v2](https://www.ubepro.fr/solutions-agv-amr-v2/) | `carte-agv` |
-| Cartes manutention, stockage, sécurité | solutions-industrielles-cles | `carte-manutention`, `carte-stockage`, `carte-securite` |
-| « Demander un devis », « Être recontacté » | solutions-industrielles-cles | `cta-devis`, `cta-rappel` |
-
-Pour changer de LP : rechercher-remplacer l'URL dans `emailing.html` (les boutons Outlook
-ont leur propre copie du lien, le remplacement global la couvre).
-
-## Envoi avec Mailjet
-
 1. Importer les fichiers de `images/` dans Mailjet (ou sur votre hébergement).
 2. Dans `emailing.html`, remplacer chaque chemin `images/...` par l'URL obtenue.
    **Sans cette étape, les images ne s'affichent pas chez le destinataire.**
-3. Créer la campagne en mode HTML et coller le code.
-   `[[PERMALINK]]` (version en ligne) et `[[UNSUB_LINK_FR]]` (désinscription) sont déjà en place.
+3. Créer la campagne en mode HTML et coller le code. `[[PERMALINK]]` (version en ligne)
+   et `[[UNSUB_LINK_FR]]` (désinscription) sont déjà en place.
 4. Envoyer un test vers Gmail, Outlook et un mobile, puis cliquer chaque bouton.
 
-## À régler avant l'envoi
+Les liens commerciaux mènent à la LP avec `ltm_source=EMAIL`, `utm_campaign=entrepot-4-solutions`
+et un `utm_content` par zone : `logo`, `banniere`, `cta-principal`, `carte-agv`,
+`carte-manutention`, `carte-stockage`, `carte-securite`, `cta-devis`, `cta-rappel`.
 
-### 1. Le suivi des leads sur la LP principale
-D'après le code du dépôt `Ubepro`, `solutions-industrielles-cles` charge ses formulaires dans
-des iframes à adresse fixe : ils ne reçoivent pas `ltm_source`, donc **les leads ne sont pas
-attribués à cette campagne**. Ajouter avant `</body>` de la LP :
+## À vérifier
 
-```html
-<script>
-  // Transmet les paramètres de suivi de la page aux formulaires en iframe
-  if (window.location.search) {
-    document.querySelectorAll('.iframe-wrapper iframe').forEach(function (iframe) {
-      iframe.src = iframe.src.split('?')[0] + window.location.search;
-    });
-  }
-</script>
-```
-
-Puis faire un envoi de formulaire test et vérifier la source dans HelloLead.
-La LP AGV n'a pas ce problème (formulaire intégré à la page).
-
-### 2. Autres points à vérifier
-- **AGV** n'apparaît pas sur la LP principale : seul le lien de la carte AGV mène à une page AGV.
-- **`ltm_category`** : à ajouter aux liens si HelloLead en a besoin pour classer la campagne.
 - **Promesses** « gratuit », « sans engagement », « réponse sous 48 h » : reprises de vos LP, à confirmer.
 - **« Votre entrepôt en 2027 »** : à adapter selon la date d'envoi.
-- **Visuels** générés par IA (aucune marque représentée), d'où la mention « Visuels non contractuels ».
+- **SMS obligatoire** : seuls les mobiles 06/07 sont acceptés. Pour accepter les fixes,
+  mettre `smsVerification: false` dans `lead-handler.js`.
+- **`ltm_category`** : à ajouter aux liens si HelloLead en a besoin pour classer la campagne.
+- **Visuels** générés par IA (aucune marque représentée), d'où « Visuels non contractuels ».

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrepôt : AGV, manutention, stockage, sécurité | Devis gratuit UbePro</title>
+  <meta name="description" content="Manutention automatisée AGV, chariots géolocalisés, aménagement du stockage, sécurité d'entrepôt : décrivez votre besoin. Demande gratuite et sans engagement.">
+  <meta name="theme-color" content="#15242e">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Votre entrepôt : plus rapide, plus sûr, plus rentable">
+  <meta property="og:description" content="AGV, manutention, stockage, sécurité : demandez vos offres gratuitement.">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preload" href="fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Pictogrammes (Lucide, licence ISC) -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+    <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></symbol>
+  </svg>
+
+  <div class="test-banner" data-test-banner hidden>Mode test : aucune demande n'est envoyée.</div>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <img src="img/logo-ubepro.png" alt="UbePro" width="132" height="34" class="brand">
+      <span class="top-tag">Entrepôt &amp; logistique</span>
+      <a class="btn btn-dark btn-sm" href="#formulaire" data-demande="devis">Devis gratuit</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <img class="hero-bg" src="img/hero-1600.webp" srcset="img/hero-900.webp 900w, img/hero-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" fetchpriority="high">
+      <div class="wrap hero-grid">
+
+        <div class="hero-text">
+          <p class="eyebrow">Votre entrepôt en 2027</p>
+          <h1>Plus rapide. Plus&nbsp;sûr. <span>Plus rentable.</span></h1>
+          <p class="lead">AGV, chariots géolocalisés, stockage ou sécurité : décrivez votre besoin en 2&nbsp;minutes et recevez des offres adaptées à votre site.</p>
+          <ul class="ticks">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Demande gratuite et sans engagement</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Un conseiller vous répond sous 48&nbsp;h</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Des fournisseurs spécialisés</li>
+          </ul>
+        </div>
+
+        <div class="form-card" id="formulaire">
+          <form class="lead-form" id="lead-form" method="post" novalidate>
+            <p class="form-title">Votre devis gratuit</p>
+            <div class="progress" aria-hidden="true"><span data-progress></span></div>
+            <p class="step-count" data-step-count aria-live="polite">Étape 1 sur 2 : votre projet</p>
+
+            <!-- ÉTAPE 1 : LE PROJET -->
+            <div class="step" data-step="1">
+              <fieldset data-required="Choisissez au moins une solution.">
+                <legend>Quelles solutions vous intéressent&nbsp;?</legend>
+                <input type="hidden" name="question_1" value="Quelles solutions vous intéressent ?">
+                <div class="choices choices-2">
+                  <label class="choice"><input type="checkbox" name="reponse_1_1" value="agv"><span>Manutention automatisée (AGV)</span></label>
+                  <label class="choice"><input type="checkbox" name="reponse_1_2" value="manutention"><span>Manutention classique et géolocalisation</span></label>
+                  <label class="choice"><input type="checkbox" name="reponse_1_3" value="stockage"><span>Aménagement du stockage</span></label>
+                  <label class="choice"><input type="checkbox" name="reponse_1_4" value="securite"><span>Sécurité de l'entrepôt</span></label>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Vous souhaitez&nbsp;:</legend>
+                <input type="hidden" name="question_2" value="Que souhaitez-vous ?">
+                <div class="choices choices-2">
+                  <label class="choice"><input type="radio" name="reponse_2" value="Recevoir un devis" data-demande="devis" checked><span>Recevoir un devis</span></label>
+                  <label class="choice"><input type="radio" name="reponse_2" value="Être recontacté" data-demande="rappel"><span>Être recontacté</span></label>
+                </div>
+              </fieldset>
+
+              <fieldset data-required="Indiquez votre échéance.">
+                <legend>Votre échéance&nbsp;?</legend>
+                <input type="hidden" name="question_3" value="Quand souhaitez-vous démarrer ?">
+                <div class="choices choices-3">
+                  <label class="choice"><input type="radio" name="reponse_3" value="Dès que possible"><span>Dès que possible</span></label>
+                  <label class="choice"><input type="radio" name="reponse_3" value="Sous 3 à 6 mois"><span>3 à 6 mois</span></label>
+                  <label class="choice"><input type="radio" name="reponse_3" value="Dans plus de 6 mois"><span>Plus de 6 mois</span></label>
+                </div>
+              </fieldset>
+
+              <p class="form-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn-accent btn-block">Continuer <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            </div>
+
+            <!-- ÉTAPE 2 : LES COORDONNÉES -->
+            <div class="step" data-step="2" hidden>
+              <div class="row">
+                <label class="field">Prénom<input type="text" name="prenom" autocomplete="given-name" required></label>
+                <label class="field">Nom<input type="text" name="nom" autocomplete="family-name" required></label>
+              </div>
+              <label class="field">Société<input type="text" name="societe" autocomplete="organization" required></label>
+              <div class="row row-mail">
+                <label class="field">E-mail professionnel<input type="email" name="mail" autocomplete="email" required></label>
+                <label class="field">Code postal<input type="text" name="code_postal" inputmode="numeric" autocomplete="postal-code" maxlength="5" required></label>
+              </div>
+              <label class="field">Téléphone mobile<input type="tel" name="telephone" autocomplete="tel-national" placeholder="06 12 34 56 78" required></label>
+
+              <!-- Champ anti-robot : doit rester vide -->
+              <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+              <label class="consent">
+                <input type="checkbox" name="consentement" value="oui" required>
+                <span>J'accepte qu'UbePro transmette ma demande à des fournisseurs partenaires et que je sois recontacté par téléphone, SMS ou e-mail.</span>
+              </label>
+
+              <p class="form-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn-accent btn-block" data-submit>Recevoir mon devis gratuit</button>
+              <button type="button" class="link-back" data-back>← Modifier mon projet</button>
+              <p class="legal">Données traitées par Hellodevis (UbePro) pour répondre à votre demande. Vos droits&nbsp;: <a href="mailto:dpo@ubepro.fr">dpo@ubepro.fr</a> · <a href="https://www.ubepro.fr/politique-de-confidentialite-donnees-personnelles" target="_blank" rel="noopener">Politique de confidentialité</a></p>
+            </div>
+          </form>
+
+          <div class="form-done" data-done hidden tabindex="-1">
+            <span class="done-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <p class="done-title">Merci <span data-done-name></span>&nbsp;!</p>
+            <p data-done-text>Votre demande est enregistrée. Un conseiller vous recontacte sous 48&nbsp;h.</p>
+            <p class="done-test" data-done-test hidden>Mode test : aucune donnée n'a été envoyée.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>4 solutions pour un entrepôt plus performant</h2>
+        <p class="section-lead">Répondez à votre priorité, ou combinez-les dans une seule demande.</p>
+
+        <div class="solutions">
+          <article class="solution">
+            <img src="img/agv.webp" width="880" height="550" loading="lazy" alt="Robot AGV transportant une palette dans une allée d'entrepôt">
+            <div class="solution-body">
+              <p class="tag">Productivité</p>
+              <h3>Manutention automatisée AGV</h3>
+              <p>Des véhicules autoguidés transportent vos marchandises et fluidifient vos flux, de la réception à l'expédition.</p>
+              <ul>
+                <li>Transport automatisé des palettes et charges</li>
+                <li>Fonctionnement continu possible 24&nbsp;h/24</li>
+                <li>Étude de vos flux et de l'intégration à votre WMS</li>
+              </ul>
+              <a class="btn btn-dark" href="#formulaire" data-solution="agv">Demander un devis AGV</a>
+            </div>
+          </article>
+
+          <article class="solution">
+            <img src="img/manutention.webp" width="880" height="550" loading="lazy" alt="Chariot élévateur équipé d'un écran de géolocalisation">
+            <div class="solution-body">
+              <p class="tag">Pilotage du parc</p>
+              <h3>Manutention classique</h3>
+              <p>Les engins adaptés à vos charges et à vos allées, géolocalisés pour savoir où ils sont et comment ils servent.</p>
+              <ul>
+                <li>Chariots élévateurs, gerbeurs, transpalettes</li>
+                <li>Achat, location ou crédit-bail</li>
+                <li>Géolocalisation et suivi d'utilisation des engins</li>
+              </ul>
+              <a class="btn btn-dark" href="#formulaire" data-solution="manutention">Demander un devis manutention</a>
+            </div>
+          </article>
+
+          <article class="solution">
+            <img src="img/stockage.webp" width="880" height="550" loading="lazy" alt="Rayonnages à palettes et mezzanine de stockage">
+            <div class="solution-body">
+              <p class="tag">Gain de place</p>
+              <h3>Aménagement des espaces de stockage</h3>
+              <p>Une organisation et des rayonnages pensés pour exploiter la surface et la hauteur de votre entrepôt.</p>
+              <ul>
+                <li>Rayonnages à palettes, mi-lourds et cantilevers</li>
+                <li>Mezzanines et plateformes de stockage</li>
+                <li>Implantation adaptée à vos flux</li>
+              </ul>
+              <a class="btn btn-dark" href="#formulaire" data-solution="stockage">Demander un devis stockage</a>
+            </div>
+          </article>
+
+          <article class="solution">
+            <img src="img/securite.webp" width="880" height="550" loading="lazy" alt="Allée piétonne protégée par des barrières de sécurité jaunes">
+            <div class="solution-body">
+              <p class="tag">Prévention</p>
+              <h3>Sécurité des entrepôts</h3>
+              <p>Des équipements qui protègent vos collaborateurs, vos zones de circulation et vos installations.</p>
+              <ul>
+                <li>Barrières, protections de rayonnage, butées</li>
+                <li>Marquage au sol et signalisation</li>
+                <li>Séparation des piétons et des engins</li>
+              </ul>
+              <a class="btn btn-dark" href="#formulaire" data-solution="securite">Demander un devis sécurité</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-light">
+      <div class="wrap">
+        <h2>Ce que vous y gagnez</h2>
+        <ul class="benefits">
+          <li><span class="bubble"><svg class="icon"><use href="#i-zap"/></svg></span><h3>Productivité</h3><p>Moins de trajets inutiles, des commandes préparées plus vite.</p></li>
+          <li><span class="bubble"><svg class="icon"><use href="#i-piggy"/></svg></span><h3>Coûts optimisés</h3><p>Surfaces, engins et casse mieux maîtrisés.</p></li>
+          <li><span class="bubble"><svg class="icon"><use href="#i-shield"/></svg></span><h3>Sécurité</h3><p>Moins de risques pour vos équipes et vos biens.</p></li>
+          <li><span class="bubble"><svg class="icon"><use href="#i-trend"/></svg></span><h3>Performance logistique</h3><p>Des flux lisibles, fluides et mieux pilotés.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <h2>Comment ça marche&nbsp;?</h2>
+        <ol class="how">
+          <li><h3>Décrivez votre besoin</h3><p>Cochez les solutions qui vous intéressent et indiquez votre échéance.</p></li>
+          <li><h3>Un conseiller vous contacte</h3><p>Il précise le projet avec vous, sous 48&nbsp;h.</p></li>
+          <li><h3>Recevez vos offres</h3><p>Des fournisseurs adaptés à votre site vous proposent leurs solutions.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-light">
+      <div class="wrap narrow">
+        <h2>Questions fréquentes</h2>
+        <details>
+          <summary>La demande de devis est-elle payante&nbsp;?</summary>
+          <p>Non. Votre demande est gratuite et ne vous oblige à aucun achat.</p>
+        </details>
+        <details>
+          <summary>Qui va me contacter&nbsp;?</summary>
+          <p>Un conseiller UbePro peut vous appeler pour préciser votre besoin, puis un ou plusieurs fournisseurs partenaires adaptés à votre projet vous présentent leur offre.</p>
+        </details>
+        <details>
+          <summary>Puis-je demander plusieurs solutions à la fois&nbsp;?</summary>
+          <p>Oui. Cochez toutes les solutions qui vous intéressent dans le formulaire.</p>
+        </details>
+        <details>
+          <summary>Que deviennent mes données&nbsp;?</summary>
+          <p>Elles servent à traiter votre demande et à la transmettre aux fournisseurs concernés. Vous pouvez exercer vos droits à tout moment auprès de <a href="mailto:dpo@ubepro.fr">dpo@ubepro.fr</a>.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <h2>Un projet&nbsp;? Passez&nbsp;à&nbsp;l'action.</h2>
+        <p>Un devis détaillé ou un simple échange&nbsp;: c'est vous qui choisissez.</p>
+        <div class="cta-buttons">
+          <a class="btn btn-dark" href="#formulaire" data-demande="devis">Demander un devis</a>
+          <a class="btn btn-light" href="#formulaire" data-demande="rappel">Être recontacté</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>UbePro est une marque de Hellodevis, SAS au capital de 30&nbsp;000&nbsp;€, 5&nbsp;avenue de la République, 75011&nbsp;Paris, RCS Paris B&nbsp;798&nbsp;043&nbsp;634.</p>
+      <p>
+        <a href="https://www.ubepro.fr/mentions-legales" target="_blank" rel="noopener">Mentions légales</a> ·
+        <a href="https://www.ubepro.fr/politique-de-confidentialite-donnees-personnelles" target="_blank" rel="noopener">Politique de confidentialité</a> ·
+        <button type="button" class="link-button" data-cookie-settings>Gérer les cookies</button>
+      </p>
+      <p>© 2026 UbePro · Visuels non contractuels</p>
+    </div>
+  </footer>
+
+  <a class="sticky-cta btn btn-accent" href="#formulaire" data-demande="devis" data-sticky hidden>Demander mon devis gratuit</a>
+
+  <div class="cookies" data-cookies hidden role="dialog" aria-label="Cookies">
+    <p>Cookies de mesure d'audience : à vous de choisir. <a href="https://www.ubepro.fr/politique-de-confidentialite-donnees-personnelles" target="_blank" rel="noopener">En savoir plus</a></p>
+    <div>
+      <button type="button" class="btn btn-light btn-sm" data-cookie="refuse">Refuser</button>
+      <button type="button" class="btn btn-light btn-sm" data-cookie="accept">Accepter</button>
+    </div>
+  </div>
+
+  <script src="lead-handler.js" defer></script>
+  <script src="verification-sms.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="consent.js" defer></script>
+</body>
+</html>

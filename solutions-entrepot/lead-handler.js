@@ -1,0 +1,162 @@
+/* =====================================================================
+   Envoi des leads - LP « solutions entrepôt »
+   ---------------------------------------------------------------------
+   Même format que les autres LP UbePro :
+   - HelloLead : { payload: { formId, id, data } } en text/plain (no-cors)
+   - Google Sheets (facultatif) : champs à plat en form-urlencoded
+   - champs : nom, prenom, mail, telephone, societe, code_postal, source,
+     categorie, question_N / reponse_N, autre_info_fj, utm_* / ltm_*
+   Les paramètres de suivi viennent de l'adresse de la page ; les données
+   techniques (URL, navigateur) seulement avec le consentement « mesure ».
+   Mode test (aucun envoi) : localhost, aperçu *.e2b.app, fichier local
+   ou ?test=1 dans l'adresse.
+   ===================================================================== */
+var UBE_CONFIG = {
+  // AVANT MISE EN LIGNE : renseigner au moins une des deux destinations.
+  // 1. Google Sheets : URL /exec du script apps-script/leads-entrepot.gs
+  googleScriptUrl: '',
+  // 2. HelloLead : identifiant de CE formulaire (ne pas reprendre celui d'une autre LP).
+  formId: '',
+  leadApiUrl: 'https://mc.hellolead.pro/mon_compte/api/webflow/get_information.php',
+  // Exiger la vérification du mobile par SMS (comme vos autres LP).
+  smsVerification: true,
+  testHosts: [/^localhost$/, /^127\./, /\.e2b\.app$/]
+};
+
+(function () {
+  'use strict';
+  var params = new URLSearchParams(window.location.search);
+  var isTest = window.location.protocol === 'file:' || params.get('test') === '1' ||
+    UBE_CONFIG.testHosts.some(function (re) { return re.test(window.location.hostname); });
+  var submissionId = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID()
+    : 'lp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+
+  if (isTest) {
+    var banner = document.querySelector('[data-test-banner]');
+    if (banner) banner.hidden = false;
+    // Faux service SMS : rien n'est envoyé, le code attendu est 123456.
+    window.SMS_VERIFICATION_CONFIG = {
+      cooldown: 10,
+      transport: function (url, options) {
+        var body = options.body;
+        var ok = body.get('action') !== 'verifier_code' || body.get('code') === '123456';
+        var reply = ok ? { status: 'ok' } : { message: 'Code incorrect (mode test : 123456).' };
+        return Promise.resolve(new Response(JSON.stringify(reply), { status: ok ? 200 : 422 }));
+      }
+    };
+  }
+
+  function consent() {
+    try {
+      return JSON.parse(window.localStorage.getItem('ubeproCookiePreferencesV1') || '{}');
+    } catch (e) { return {}; }
+  }
+  function param(name) { return String(params.get(name) || '').replace(/[<>]/g, '').trim().slice(0, 500); }
+
+  function field(form, name) {
+    var el = form.elements[name];
+    return el ? String(el.value || '').trim() : '';
+  }
+  function normalizePhone(value) {
+    var p = String(value || '').replace(/[\s().-]/g, '');
+    if (/^(\+|00)33/.test(p)) p = '0' + p.replace(/^(\+|00)33/, '');
+    return p.replace(/\D/g, '');
+  }
+  function answer(form, num) {
+    var checked = form.querySelectorAll('input[name^="reponse_' + num + '"]:checked');
+    return Array.prototype.map.call(checked, function (input) {
+      // Cases à cocher : libellé affiché ; boutons radio : valeur.
+      return input.type === 'checkbox' ? input.nextElementSibling.textContent.trim() : input.value;
+    }).join(', ');
+  }
+
+  function buildData(form) {
+    var telephone = normalizePhone(field(form, 'telephone'));
+    var data = {
+      nom: field(form, 'nom'),
+      prenom: field(form, 'prenom'),
+      mail: field(form, 'mail').toLowerCase(),
+      telephone: telephone,
+      telephone_verifie: (window.smsVerification && window.smsVerification.estVerifie(telephone)) ? 'oui' : 'non',
+      societe: field(form, 'societe'),
+      code_postal: field(form, 'code_postal'),
+      source: param('ltm_source') || param('utm_source'),
+      categorie: param('ltm_category') || param('utm_category'),
+      coordonnee: '1',
+      consentement: form.elements.consentement.checked ? 'oui' : 'non'
+    };
+    var recap = [];
+    [1, 2, 3].forEach(function (num) {
+      data['question_' + num] = field(form, 'question_' + num);
+      data['reponse_' + num] = answer(form, num);
+      if (data['reponse_' + num]) {
+        recap.push(data['question_' + num].replace(/\s*\?$/, '') + ' : ' + data['reponse_' + num]);
+      }
+    });
+    data.autre_info_fj = recap.join('\n');
+    ['user', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id',
+      'ltm_source', 'ltm_category', 'ltm_typ', 'ltm_user'].forEach(function (key) {
+      if (param(key)) data[key] = param(key);
+    });
+    if (consent().analytics) {
+      data.page_url = window.location.href.slice(0, 1000);
+      data.page_referrer = document.referrer.split('?')[0].slice(0, 1000);
+      data.user_agent = navigator.userAgent.slice(0, 300);
+      data.langue = (navigator.language || '').slice(0, 20);
+    }
+    return data;
+  }
+
+  function sendCrm(data) {
+    return fetch(UBE_CONFIG.leadApiUrl, {
+      method: 'POST', mode: 'no-cors', credentials: 'omit', keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ payload: { formId: UBE_CONFIG.formId, id: submissionId, data: data } })
+    });
+  }
+  function sendSheet(data) {
+    var body = new URLSearchParams();
+    body.append('form_id', UBE_CONFIG.formId);
+    body.append('id_lead', submissionId);
+    body.append('solution', data.reponse_1);
+    body.append('enjeu', data.autre_info_fj);
+    Object.keys(data).forEach(function (key) { body.append(key, data[key]); });
+    return fetch(UBE_CONFIG.googleScriptUrl, { method: 'POST', mode: 'cors', credentials: 'omit', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (json) { if (!json || json.status !== 'ok') throw new Error('Réponse Sheets inattendue'); });
+  }
+
+  /** Envoie le lead. Résout avec { test: boolean } ; rejette avec un message affichable. */
+  function submit(form) {
+    var data = buildData(form);
+    var result = { test: isTest, data: data };
+    if (field(form, 'website')) return Promise.resolve(result); // robot : on n'envoie rien
+    if (isTest) {
+      console.info('[lp] Mode test, lead NON envoyé :', { formId: UBE_CONFIG.formId, id: submissionId, data: data });
+      return Promise.resolve(result);
+    }
+    var failure = 'Nous n’avons pas pu transmettre votre demande. Réessayez ou écrivez-nous à contact@ubepro.fr.';
+    var deliveries = [];
+    if (UBE_CONFIG.googleScriptUrl) deliveries.push(sendSheet(data));
+    if (UBE_CONFIG.formId) deliveries.push(sendCrm(data));
+    if (!deliveries.length) {
+      console.error('[lp] Aucune destination : renseignez googleScriptUrl ou formId dans lead-handler.js.');
+      return Promise.reject(new Error(failure));
+    }
+    return Promise.allSettled(deliveries).then(function (states) {
+      if (states.every(function (s) { return s.status === 'rejected'; })) throw new Error(failure);
+      if (window.gtag && consent().analytics) window.gtag('event', 'generate_lead', { solutions: data.reponse_1 });
+      return result;
+    });
+  }
+
+  window.lpLead = {
+    isTest: isTest,
+    config: UBE_CONFIG,
+    normalizePhone: normalizePhone,
+    submit: submit,
+    preview: function () { // contrôle qualité depuis la console
+      return { payload: { formId: UBE_CONFIG.formId, id: submissionId, data: buildData(document.getElementById('lead-form')) } };
+    }
+  };
+})();
